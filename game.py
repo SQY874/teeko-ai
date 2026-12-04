@@ -17,8 +17,8 @@ class TeekoPlayer:
 
     def make_move(self, state):
         """ 
-        TODO: Selects a (row, col) space for the next move. You may assume that whenever
-        this function is called, it is this player's turn to move.
+        Selects the next move by running a depth-limited minimax search with
+        alpha-beta pruning over every legal move. Called only on this player's turn.
 
         Args:
             state (list of lists): should be the current state of the game as saved in
@@ -38,9 +38,8 @@ class TeekoPlayer:
                 piece the AI plans to relocate (for moves after the drop phase). In
                 the drop phase, this list should contain ONLY THE FIRST tuple.
 
-        Note that without drop phase behavior, the AI will just keep placing new markers
-            and will eventually take over the board. This is not a valid strategy and
-            will lose credit under the grading criteria.
+        Once all eight markers are on the board, the AI moves an existing marker
+            instead of placing a new one.
         """
         best_score = -2.0
         best_move = None
@@ -57,8 +56,15 @@ class TeekoPlayer:
 
     def succ(self, state, my_piece): 
         """
-        TODO: Generate legal successors for the player specified by my_piece,
-        in either the drop phase or the move phase.
+        Generates every legal successor for the player given by my_piece.
+
+        In the drop phase (fewer than 8 markers on the board), each empty square
+        is a successor. In the move phase, each successor moves one of the
+        player's markers to an adjacent empty square, diagonals included.
+
+        Returns:
+            list of (move, new_state) pairs, where move uses the same format as
+            make_move() and new_state is a copy of the board after that move.
         """
         result = []
         count = 0
@@ -152,8 +158,11 @@ class TeekoPlayer:
     
     def heuristic_game_value(self, state):
         """ 
-        TODO: Define the heuristic game value of the current board state taking into account players
-        and opponents
+        Estimates the value of a board for this player. Returns the exact game
+        value (1 or -1) if someone has won. Otherwise it scores each of the 44
+        winning groups of four squares that only one side occupies, squaring
+        the marker count, and combines both sides' totals into a value strictly
+        between -0.9 and 0.9.
 
         Args:
         state (list of lists): either the current state of the game as saved in
@@ -213,7 +222,8 @@ class TeekoPlayer:
         return 0
     def game_value(self, state):
         """ 
-        TODO: Checks the current board status for a win condition
+        Checks the board for four in a row (horizontal, vertical or diagonal)
+        or a 2x2 box.
 
         Args:
         state (list of lists): either the current state of the game as saved in
@@ -255,7 +265,8 @@ class TeekoPlayer:
     
     def max_value(self, state, depth):
         """
-        TODO: Complete the helper function to implement min-max as described in the writeup
+        Minimax value of state when it is this player's turn, searching from
+        the given depth down to max_depth.
         """
         return self.search(state, depth, -2.0, 2.0, True)
 
